@@ -2,6 +2,7 @@ name: Verificar Huerto Hogar
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
