@@ -40,7 +40,7 @@ beforeEach(()=>{
   return resp(200,[]);
  });
 });
-afterEach(()=>{cleanup();globalThis.fetch=originalFetch;guardarToken(null);localStorage.clear();window.location.hash='';});
+afterEach(()=>{cleanup();globalThis.fetch=originalFetch;guardarToken(null);localStorage.clear();});
 it('filtra el catálogo por categoría y texto, muestra vacío y recupera resultados',async()=>{
  abrir('/productos');await heading('Nuestros productos');await screen.findByText(p.nombre);click('Orgánicos');await screen.findByText(u.nombre);expect(screen.queryByText(p.nombre)).toBeNull();change('Buscar productos','no existe');await screen.findByText(/No encontramos productos/);change('Buscar productos','miel');await screen.findByText(u.nombre);click('Todos');change('Buscar productos','');await screen.findByText(p.nombre);
 });
@@ -141,6 +141,43 @@ it('contacto informa error al guardar localmente',async()=>{abrir('/contacto');a
 it('imagen de formulario usa alternativas al fallar la carga',async()=>{abrir('/login');await heading('Bienvenido de nuevo');const alt='Compra de productos frescos en Huerto Hogar';let img=screen.getByAltText(alt);for(let i=0;i<6;i++){if(!img)break;fireEvent.error(img);img=screen.queryByAltText(alt);}expect(screen.queryByAltText(alt)).toBeNull();});
 it('detalle de unidad permite editar cantidad y avisa si supera stock',async()=>{abrir('/productos/OR001');await heading(u.nombre);change('Cantidad en unidad','3');click('Agregar al carrito');await screen.findByText('La cantidad supera el stock disponible.');change('Cantidad en unidad','2');click('Agregar al carrito');await screen.findByText(/agregado al carrito/);expect(btn('Agregar al carrito').disabled).toBeTrue();});
 it('carrito anónimo redirige al login sin perder productos',async()=>{user=null;localStorage.setItem('hh:cart',JSON.stringify([{...u,cantidad:1}]));abrir('/carrito');await heading(u.nombre);click('Ingresar para comprar');await heading('Bienvenido de nuevo');expect(JSON.parse(localStorage.getItem('hh:cart')).length).toBe(1);});
+it('retoma la compra y completa el nombre después de iniciar sesión',async()=>{
+ user=null;
+ localStorage.setItem('hh:cart',JSON.stringify([{...u,cantidad:1}]));
+ abrir('/carrito');
+ await heading(u.nombre);
+ click('Ingresar para comprar');
+ await heading('Bienvenido de nuevo');
+ change('Correo electrónico','ana@gmail.com');
+ change('Contraseña','password123');
+ click('Iniciar sesión');
+ await heading('Finalizar compra');
+ expect(window.location.hash).toBe('#/checkout');
+ await waitFor(()=>expect(screen.getByLabelText('Nombre completo').value).toBe('Ana Pérez'));
+ expect(JSON.parse(localStorage.getItem('hh:cart'))[0].codigo).toBe(u.codigo);
+});
+it('mantiene el destino de compra al pasar de login a registro',async()=>{
+ user=null;
+ localStorage.setItem('hh:cart',JSON.stringify([{...u,cantidad:1}]));
+ abrir('/checkout');
+ await heading('Inicia sesión para comprar');
+ fireEvent.click(screen.getByRole('link',{name:'Iniciar sesión'}));
+ await heading('Bienvenido de nuevo');
+ fireEvent.click(screen.getByRole('link',{name:'Regístrate'}));
+ await heading('Crea tu cuenta');
+ change('Nombre completo','Ana Pérez');
+ change('RUN (con dígito verificador)','12.345.678-5');
+ change('Correo electrónico','ana@gmail.com');
+ change('Contraseña','password123');
+ change('Confirmar contraseña','password123');
+ change('Región','Región Metropolitana');
+ change('Comuna','Santiago');
+ change('Dirección','Calle 123');
+ click('Registrarme');
+ await heading('Finalizar compra');
+ expect(window.location.hash).toBe('#/checkout');
+ expect(JSON.parse(localStorage.getItem('hh:cart')).length).toBe(1);
+});
 it('rechaza actualización de cantidad inválida desde carrito',async()=>{localStorage.setItem('hh:cart',JSON.stringify([{...u,cantidad:1}]));abrir('/carrito');await heading(u.nombre);change('Cantidad (unidad)','3');await screen.findByText(/Ingresa una cantidad válida/);expect(JSON.parse(localStorage.getItem('hh:cart'))[0].cantidad).toBe(1);});
 it('checkout de cajas envía ambos tipos al servidor y muestra comprobante',async()=>{
  catalogo=[p,u,verdura];pedidoRespuesta=orden;localStorage.setItem('hh:cajas',JSON.stringify([{...oferta,id:'a',tipo:'preparada',presetId:'CHICA'},{id:'b',nombre:'Personalizada',tipo:'personalizada',productos:[{codigo:p.codigo,cantidad:1},{codigo:verdura.codigo,cantidad:1}]}]));abrir('/checkout');await heading('Finalizar compra');await screen.findByText(/Caja de prueba ·/);change('Nombre completo','Ana Pérez');change('Dirección de entrega','Calle 123');change('Región','Región Metropolitana');change('Comuna','Santiago');change('Tipo de entrega','retiro');click('Pagar y confirmar compra de prueba');await heading('Compra exitosa');expect(screen.getByText('Cajas incluidas')).toBeTruthy();const body=requests.find(r=>r.method==='POST'&&r.path==='/pedidos').body;expect(body.cajas[0]).toEqual({tipo:'preparada',presetId:'CHICA'});expect(body.cajas[1].productos.length).toBe(2);

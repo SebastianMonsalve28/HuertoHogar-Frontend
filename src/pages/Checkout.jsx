@@ -1,5 +1,5 @@
 import Impuestos from "../components/Impuestos";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useStore } from "../Tienda";
 import { validateCheckout, locations } from "../validaciones";
@@ -21,10 +21,16 @@ export function Checkout() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
 
+  // La sesión se recupera de forma asíncrona: completar el nombre sin borrar lo escrito.
+  useEffect(() => {
+    if (!user?.nombre) return;
+    setData(prev => prev.nombre ? prev : { ...prev, nombre: user.nombre });
+  }, [user?.nombre]);
+
   if (userLoading) return <section className="container section">Verificando sesión...</section>;
   if (!user) return <section className="container section"><h1>Inicia sesión para comprar</h1>
     <p>Tu carrito se conservará mientras ingresas a tu cuenta.</p>
-    <Link className="btn btn-success" to="/login">Iniciar sesión</Link></section>;
+    <Link className="btn btn-success" to="/login" state={{ from: "/checkout" }}>Iniciar sesión</Link></section>;
   if (user.role === "vendedor") return <section className="container section"><h1>No autorizado</h1></section>;
   if (!items.length && !cajas.length) return <section className="container section"><h1>Finalizar compra</h1><p>Tu carrito está vacío.</p><Link to="/productos">Volver a productos</Link></section>;
 

@@ -24,7 +24,7 @@ beforeEach(()=>{
   return respuesta(200,[]);
  });
 });
-afterEach(()=>{cleanup();globalThis.fetch=originalFetch;localStorage.clear();window.location.hash='';});
+afterEach(()=>{cleanup();globalThis.fetch=originalFetch;localStorage.clear();});
 function abrir(ruta){window.location.hash='#'+ruta;render(<App/>);}
 async function completar(){
  await screen.findByLabelText('Dirección de entrega');

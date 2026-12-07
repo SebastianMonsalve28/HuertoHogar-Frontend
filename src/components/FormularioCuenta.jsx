@@ -1,6 +1,6 @@
 
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { validate, locations, normalizeRun } from "../validaciones";
 import { storage } from "../almacenamiento";
 import { useStore } from "../Tienda";
@@ -49,6 +49,7 @@ function ImagenCuenta({ mode }) {
 export default function AccountForm({ mode }) {
   const { login, registrar } = useStore();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [values, setValues] = useState({
     nombre: "",
@@ -154,6 +155,8 @@ export default function AccountForm({ mode }) {
           ? "/admin"
           : user.role === "vendedor"
           ? "/gestion"
+          : location.state?.from === "/checkout"
+          ? "/checkout"
           : "/"
       );
 
@@ -415,8 +418,16 @@ export default function AccountForm({ mode }) {
           {mode === "login" && (
             <p className="mt-3">
               ¿Aún no tienes cuenta?{" "}
-              <Link to="/registro">
+              <Link to="/registro" state={location.state?.from === "/checkout" ? { from: "/checkout" } : undefined}>
                 Regístrate
+              </Link>
+            </p>
+          )}
+          {mode === "register" && (
+            <p className="mt-3">
+              ¿Ya tienes cuenta?{" "}
+              <Link to="/login" state={location.state?.from === "/checkout" ? { from: "/checkout" } : undefined}>
+                Inicia sesión
               </Link>
             </p>
           )}
