@@ -44,7 +44,7 @@ export default function Cart(){
      <div className="summary-row savings"><span>Descuentos</span><strong>− {money(ahorro)}</strong></div>
      <hr/><Impuestos total={total}/><div className="summary-row summary-total"><strong>Total</strong><strong data-testid="total">{money(total)}</strong></div>
      <p className="small text-secondary mt-3">El servidor valida el stock y calcula el total definitivo al confirmar el pedido. Compra académica sin cobro real.</p>
-     <button className="btn btn-success w-100 mt-2" onClick={()=>navigate(user?'/checkout':'/login')}>{user?'Continuar a compra de prueba':'Ingresar para comprar'}</button>
+     <button className="btn btn-success w-100 mt-2" onClick={()=>navigate(user ? '/checkout' : '/login', user ? undefined : { state: { from: '/checkout' } })}>{user?'Continuar a compra de prueba':'Ingresar para comprar'}</button>
     </div></aside></div>}
  </section>;
 }
