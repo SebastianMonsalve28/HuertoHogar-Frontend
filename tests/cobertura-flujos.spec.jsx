@@ -12,7 +12,7 @@ const resp=(status,data)=>({ok:status>=200&&status<300,status,json:async()=>data
 const btn=(name)=>screen.getByRole('button',{name,exact:true});
 const click=(name)=>fireEvent.click(btn(name));
 const change=(label,value)=>fireEvent.change(screen.getByLabelText(label),{target:{value}});
-const abrir=(ruta)=>{window.location.hash='#'+ruta;render(<App/>);};
+const abrir=(ruta)=>{window.history.replaceState(null, '', '#'+ruta);render(<App/>);};
 const heading=(name)=>screen.findByRole('heading',{name,exact:true});
 describe('Cobertura adicional: flujos de la tienda',()=>{
 beforeEach(()=>{
@@ -40,7 +40,7 @@ beforeEach(()=>{
   return resp(200,[]);
  });
 });
-afterEach(()=>{cleanup();globalThis.fetch=originalFetch;guardarToken(null);localStorage.clear();window.location.hash='';});
+afterEach(()=>{cleanup();globalThis.fetch=originalFetch;guardarToken(null);localStorage.clear();window.history.replaceState(null, '', '#/');});
 it('filtra el catálogo por categoría y texto, muestra vacío y recupera resultados',async()=>{
  abrir('/productos');await heading('Nuestros productos');await screen.findByText(p.nombre);click('Orgánicos');await screen.findByText(u.nombre);expect(screen.queryByText(p.nombre)).toBeNull();change('Buscar productos','no existe');await screen.findByText(/No encontramos productos/);change('Buscar productos','miel');await screen.findByText(u.nombre);click('Todos');change('Buscar productos','');await screen.findByText(p.nombre);
 });
