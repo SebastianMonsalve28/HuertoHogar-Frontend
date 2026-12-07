@@ -24,8 +24,8 @@ beforeEach(()=>{
   return respuesta(200,[]);
  });
 });
-afterEach(()=>{cleanup();globalThis.fetch=originalFetch;localStorage.clear();window.location.hash='';});
-function abrir(ruta){window.location.hash='#'+ruta;render(<App/>);}
+afterEach(()=>{cleanup();globalThis.fetch=originalFetch;localStorage.clear();window.history.replaceState(null, '', '#/');});
+function abrir(ruta){window.history.replaceState(null, '', '#'+ruta);render(<App/>);}
 async function completar(){
  await screen.findByLabelText('Dirección de entrega');
  fireEvent.change(screen.getByLabelText('Dirección de entrega'),{target:{value:'Calle Principal 123'}});
