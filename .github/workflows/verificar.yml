@@ -1,0 +1,39 @@
+name: Verificar Huerto Hogar
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Comprobar compilación
+        run: npm run build
+
+      - name: Probar lógica y flujos (cobertura mínima del 90 %)
+        run: npm run test:all
+
+      - name: Conservar informe de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura-huerto-hogar
+          path: coverage/
+          if-no-files-found: ignore
